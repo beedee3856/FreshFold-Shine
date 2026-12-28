@@ -1,0 +1,7 @@
+node_modules
+.next
+.env
+*.dump
+.runtime-node20
+.vscode
+.prisma-check.cjs
