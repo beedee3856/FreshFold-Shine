@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bell, LogOut, Menu, X } from "lucide-react";
 import { api, LiveDot, useApi } from "./client";
+import { clearSessionActivity, SessionTimeout } from "./session-timeout";
 
 export type NavItem = { href: string; label: string; perm?: string | string[] };
 export function Shell({ title, brand, logo, nav, perms, name, base, children }: { title: string; brand: string; logo?: string; nav: NavItem[]; perms: string[]; name: string; base: string; children: React.ReactNode }) {
@@ -13,7 +14,7 @@ export function Shell({ title, brand, logo, nav, perms, name, base, children }: 
   const items = nav.filter((n) => !n.perm || [n.perm].flat().some((p) => perms.includes(p)));
   const notes = useApi<{ unread: number }>("notifications", ["notifications"]);
   const active = (h: string) => (h === base ? path === h : path === h || path.startsWith(h + "/"));
-  const logout = async () => { await api("auth/logout", "POST"); location.href = "/"; };
+  const logout = async () => { clearSessionActivity(); await api("auth/logout", "POST"); location.href = "/"; };
   const links = (
     <nav className="flex-1 space-y-0.5 overflow-y-auto p-3" aria-label={title}>
       {items.map((n) => <Link key={n.href} href={n.href} className={`block rounded-xl px-3 py-2.5 text-sm font-medium ${active(n.href) ? "bg-aqua text-white" : "text-slate-200 hover:bg-white/10"}`}>{n.label}</Link>)}
@@ -23,6 +24,7 @@ export function Shell({ title, brand, logo, nav, perms, name, base, children }: 
   const head = <Link href="/" className="flex items-center gap-2 px-5 py-4 text-white">{logo && <img src={logo} alt="" className="h-8 w-8 rounded bg-white object-contain" />}<span><b className="block leading-tight">{brand}</b><span className="text-xs text-aqua">{title}</span></span></Link>;
   return (
     <div className="min-h-screen lg:pl-60">
+      <SessionTimeout />
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-navy lg:flex">{head}{links}</aside>
       {open && <div className="fixed inset-0 z-[1500] flex lg:hidden"><div className="flex w-72 flex-col bg-navy"><div className="flex items-center justify-between">{head}<button aria-label="Close menu" className="p-4 text-white" onClick={() => setOpen(false)}><X /></button></div>{links}</div><button aria-label="Close menu" className="flex-1 bg-black/50" onClick={() => setOpen(false)} /></div>}
       <header className="sticky top-0 z-[1000] flex items-center gap-3 border-b bg-white/95 px-4 py-2 backdrop-blur">

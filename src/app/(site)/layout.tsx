@@ -4,12 +4,14 @@ import { getSettings } from "@/server/settings";
 import { currentUser } from "@/server/session";
 import { home } from "@/server/api/auth";
 import { Newsletter, SiteHeader } from "@/components/site-client";
+import { SessionTimeout } from "@/components/session-timeout";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [{ business: b }, user] = await Promise.all([getSettings(), currentUser()]);
   const social = (["facebook", "instagram", "x", "tiktok"] as const).filter((k) => b[k]);
   return (
     <>
+      {user && <SessionTimeout />}
       <SiteHeader name={b.name} logo={b.logoFileId} portal={user ? home(user.roleCode) : null} />
       <main>{children}</main>
       <footer className="mt-16 bg-navy text-slate-300">
